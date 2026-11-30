@@ -34,6 +34,12 @@ function AuthProvider({ children }) {
   const login = useCallback(async (credentials) => startSession(await authApi.login(credentials)), [startSession])
   const register = useCallback(async (details) => startSession(await authApi.register(details)), [startSession])
 
+  // Keep the saved user (and the "Hi, name" in the navbar) in sync after a profile edit
+  const updateUser = useCallback((account) => {
+    storeUser(account)
+    setUser(account)
+  }, [])
+
   const logout = useCallback(() => {
     setToken(null)
     storeUser(null)
@@ -47,8 +53,8 @@ function AuthProvider({ children }) {
   }, [logout])
 
   const value = useMemo(
-    () => ({ user, isAuthenticated: Boolean(user), login, register, logout }),
-    [user, login, register, logout],
+    () => ({ user, isAuthenticated: Boolean(user), login, register, logout, updateUser }),
+    [user, login, register, logout, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

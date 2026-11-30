@@ -22,6 +22,32 @@ const userSchema = new mongoose.Schema(
         passwordHash: {
             type: String,
             required: true
+        },
+
+        // Optional food preferences (used later for recipe suggestions)
+        preferences: {
+            dietary: {
+                type: String,
+                enum: ["none", "vegetarian", "vegan", "pescatarian", "gluten-free", "dairy-free"],
+                default: "none"
+            },
+            favoriteCategories: {
+                type: [String],
+                default: []
+            },
+            cooking: {
+                type: String,
+                enum: ["any", "quick", "budget", "simple"],
+                default: "any"
+            }
+        },
+
+        // Notification settings. Only settings the app really supports are stored.
+        notifications: {
+            expirationReminders: {
+                type: Boolean,
+                default: true
+            }
         }
     },
     {

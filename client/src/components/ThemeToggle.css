@@ -1,0 +1,23 @@
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid var(--fr-border, #cfd8dc);
+  border-radius: 50%;
+  background: var(--fr-surface, #ffffff);
+  color: var(--fr-ink, #263238);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--fr-tint, #e8f5e9);
+  border-color: var(--fr-primary, #2e7d32);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--fr-primary, #2e7d32);
+  outline-offset: 2px;
+}

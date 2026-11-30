@@ -1,0 +1,97 @@
+/* FridgeRescue dark theme ("Midnight Fridge" from the design system).
+   Only active when <html data-theme="dark">. Loaded after brand.css, so it overrides it.
+   The toggle button in the navbar sets the attribute and saves the choice. */
+
+html[data-theme='dark'] {
+  --fr-primary: #66bb6a;
+  --fr-primary-dark: #81c784;
+  --fr-tint: #1f3a2a;
+  --fr-bg: #0f1714;
+  --fr-surface: #18231f;
+  --fr-ink: #e8f5e9;
+  --fr-muted: #9db3a8;
+  --fr-border: #2b3b34;
+
+  --fr-fresh: #81c784;
+  --fr-fresh-bg: #1b3a24;
+  --fr-soon: #ffca28;
+  --fr-soon-bg: #3d3311;
+  --fr-soon-text: #ffe082;
+  --fr-expired: #ef5350;
+  --fr-expired-bg: #3b1a1a;
+
+  color: var(--fr-ink);
+  background: var(--fr-bg);
+  color-scheme: dark; /* dark date picker, scrollbars and form controls */
+}
+
+html[data-theme='dark'] body { background: var(--fr-bg); }
+/* :where() keeps this as weak as the plain `a` rule, so components that set their own link color still win */
+:where(html[data-theme='dark']) a { color: var(--fr-primary); }
+
+/* Buttons: dark text on the lighter green */
+html[data-theme='dark'] .button { color: #0b1f10; }
+html[data-theme='dark'] .button:hover { color: #0b1f10; }
+html[data-theme='dark'] .button--secondary { color: var(--fr-primary); }
+html[data-theme='dark'] .button--secondary:hover { color: var(--fr-primary); }
+html[data-theme='dark'] .button--danger { color: #ffffff; }
+html[data-theme='dark'] .button--danger:hover { background: #c62828; border-color: #c62828; }
+html[data-theme='dark'] .button:focus-visible { outline-color: rgba(102, 187, 106, 0.6); }
+
+/* Navigation */
+html[data-theme='dark'] .navbar { background: var(--fr-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+html[data-theme='dark'] .navbar__pill.active { color: #0b1f10; }
+html[data-theme='dark'] .navbar__tag { color: #0b1f10; }
+
+/* Forms */
+html[data-theme='dark'] .food-form { background: var(--fr-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+html[data-theme='dark'] .food-form__field input,
+html[data-theme='dark'] .food-form__field select {
+  background-color: var(--fr-bg);
+  border-color: var(--fr-border);
+  color: var(--fr-ink);
+}
+html[data-theme='dark'] .food-form__field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e8f5e9' stroke-width='2'/%3E%3C/svg%3E");
+}
+html[data-theme='dark'] .food-form__field input:focus,
+html[data-theme='dark'] .food-form__field select:focus { box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.35); }
+html[data-theme='dark'] .food-form__field--error input,
+html[data-theme='dark'] .food-form__field--error select { border-color: var(--fr-expired); }
+html[data-theme='dark'] .auth-form__subtitle,
+html[data-theme='dark'] .profile__hint { color: var(--fr-muted); }
+
+/* Cards, chips, empty states */
+html[data-theme='dark'] .food-card { background: var(--fr-surface); }
+html[data-theme='dark'] .food-card__details dt { color: var(--fr-muted); }
+html[data-theme='dark'] .summary-card { background: var(--fr-surface); }
+html[data-theme='dark'] .summary-card--green { background: var(--fr-fresh-bg); }
+html[data-theme='dark'] .summary-card--yellow { background: var(--fr-soon-bg); }
+html[data-theme='dark'] .summary-card--red { background: var(--fr-expired-bg); }
+html[data-theme='dark'] .fridge-page__chip { background: var(--fr-surface); color: var(--fr-ink); border-color: var(--fr-border); }
+html[data-theme='dark'] .fridge-page__chip[aria-pressed='true'] { background: var(--fr-primary); border-color: var(--fr-primary); color: #0b1f10; }
+html[data-theme='dark'] .fridge-page__empty { background: var(--fr-surface); border-color: var(--fr-border); }
+html[data-theme='dark'] .fridge-page__count,
+html[data-theme='dark'] .fridge-page__empty p { color: var(--fr-muted); }
+
+/* Dashboard fridge */
+html[data-theme='dark'] .fridge { background: var(--fr-surface); border-color: var(--fr-primary); }
+html[data-theme='dark'] .fridge__handle { background: var(--fr-tint); border-color: var(--fr-primary); }
+html[data-theme='dark'] .fridge__cta { background: var(--fr-surface); color: var(--fr-primary); }
+
+/* Messages */
+html[data-theme='dark'] .success-message { background: var(--fr-fresh-bg); border-color: var(--fr-primary); color: #a5d6a7; }
+html[data-theme='dark'] .error-message { color: #ff8a80; }
+html[data-theme='dark'] .expiration-alert__warning { color: #ff8a80; }
+
+/* Profile */
+html[data-theme='dark'] .ig__avatar { color: #0b1f10; }
+html[data-theme='dark'] .ig__avatar-ring { background: linear-gradient(135deg, #a5d6a7, #66bb6a 60%, #388e3c); }
+
+/* Profile sections */
+html[data-theme='dark'] .profile-sidebar { box-shadow: 1px 0 3px rgba(0, 0, 0, 0.5); }
+html[data-theme='dark'] .profile-sidebar__link.active { background: var(--fr-primary); color: #0b1f10; }
+html[data-theme='dark'] .chip[aria-pressed='true'] { color: #0b1f10; }
+html[data-theme='dark'] .switch[aria-checked='false'] { background: #546e7a; }
+html[data-theme='dark'] .switch[aria-checked='true'] .switch__thumb { background: #0b1f10; }
+html[data-theme='dark'] .ig__badge { background: var(--fr-fresh-bg); color: #a5d6a7; }
