@@ -3,7 +3,11 @@ import express from "express";
 import {
     register,
     login,
-    getMe
+    getMe,
+    updateMe,
+    updatePreferences,
+    updateNotifications,
+    changePassword
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -13,5 +17,9 @@ const router = express.Router();
 router.post("/register", register);
 router.post("/login", login);
 router.get("/me", protect, getMe);
+router.put("/me", protect, updateMe);
+router.put("/me/preferences", protect, updatePreferences);
+router.put("/me/notifications", protect, updateNotifications);
+router.put("/me/password", protect, changePassword);
 
 export default router;

@@ -9,6 +9,16 @@ export function Spinner({ label = 'Loading…' }) {
   )
 }
 
+export function SuccessMessage({ message }) {
+  if (!message) return null
+
+  return (
+    <div className="success-message" role="status">
+      {message}
+    </div>
+  )
+}
+
 export function ErrorMessage({ message, onRetry }) {
   if (!message) return null
 

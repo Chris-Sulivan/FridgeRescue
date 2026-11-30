@@ -6,6 +6,8 @@ import App from './App.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
 // Keep brand.css last so it overrides the component styles loaded above
 import './styles/brand.css'
+// Dark theme overrides, only active when <html data-theme="dark">
+import './styles/dark.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

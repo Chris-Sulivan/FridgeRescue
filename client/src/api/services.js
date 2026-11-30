@@ -7,6 +7,33 @@ export const authApi = {
   register: (details) => request('/api/auth/register', { method: 'POST', body: details }),
 }
 
+// The logged-in user's own profile. The server reads who you are from the token,
+// so there is no user id in these calls and nobody can edit another account.
+export const profileApi = {
+  async get() {
+    return (await request('/api/auth/me')).user
+  },
+  async update(values) {
+    return (await request('/api/auth/me', { method: 'PUT', body: { name: values.name } })).user
+  },
+  async savePreferences(values) {
+    const body = {
+      dietary: values.dietary,
+      cooking: values.cooking,
+      favoriteCategories: values.favoriteCategories,
+    }
+    return (await request('/api/auth/me/preferences', { method: 'PUT', body })).user
+  },
+  async saveNotifications(values) {
+    const body = { expirationReminders: values.expirationReminders }
+    return (await request('/api/auth/me/notifications', { method: 'PUT', body })).user
+  },
+  async changePassword(values) {
+    const body = { currentPassword: values.currentPassword, newPassword: values.newPassword }
+    await request('/api/auth/me/password', { method: 'PUT', body })
+  },
+}
+
 // Default categories/units have userId null. Custom ones belong to one user.
 const visibleTo = (userId) => (option) => !option.userId || option.userId === userId
 

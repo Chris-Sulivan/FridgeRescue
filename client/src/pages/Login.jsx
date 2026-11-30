@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import FormField from '../components/FormField'
 import { ErrorMessage } from '../components/Feedback'
+import ThemeLogo from '../components/ThemeLogo'
 import { useAuth } from '../context/auth-context'
 import '../components/FoodForm.css'
 import './AuthForm.css'
@@ -56,7 +57,7 @@ function Login() {
 
   return (
     <form className="food-form auth-form" onSubmit={handleSubmit} noValidate>
-      <img src="/logo.svg" alt="FridgeRescue" className="auth-form__logo" />
+      <ThemeLogo className="auth-form__logo" />
       <h1 className="auth-form__title">Welcome back</h1>
       <p className="auth-form__subtitle">Log in to see what is in your fridge.</p>
 

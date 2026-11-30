@@ -1,0 +1,62 @@
+/* Shared look for the settings sections (Personal info, Preferences, ...) */
+.psection {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 640px;
+  padding: 28px;
+  border: 1px solid var(--fr-border, #c8e6c9);
+  border-radius: 16px;
+  background: var(--fr-surface, #ffffff);
+}
+
+.psection__title { margin: 0; font-size: 1.5rem; }
+.psection__lead { margin: -8px 0 0; color: var(--fr-muted, #4f6b52); }
+.food-form.psection__form { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: none; margin: 0; padding: 0; border: none; box-shadow: none; background: none; }
+.psection__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.psection__hint { margin: 0; color: var(--fr-muted, #4f6b52); font-size: 0.9rem; }
+
+.psection__readonly {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.psection__readonly span:first-child { font-weight: 600; }
+.psection__readonly span:last-child { padding: 12px 14px; border-radius: 8px; background: var(--fr-tint, #e8f5e9); }
+
+.psection__label { margin: 0; font-weight: 600; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chip {
+  padding: 8px 14px;
+  border: 2px solid var(--fr-border, #c8e6c9);
+  border-radius: 999px;
+  background: var(--fr-surface, #ffffff);
+  color: var(--fr-ink, #1b2e1d);
+  font: inherit;
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--fr-primary, #2e7d32);
+  background: var(--fr-primary, #2e7d32);
+  color: #ffffff;
+  font-weight: 600;
+}
+.chip:focus-visible { outline: 3px solid var(--fr-primary, #2e7d32); outline-offset: 2px; }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--fr-border, #c8e6c9);
+}
+.setting-row:first-of-type { border-top: none; }
+.setting-row__text { display: flex; flex-direction: column; gap: 2px; }
+.setting-row__title { font-weight: 600; }
+.setting-row__desc { color: var(--fr-muted, #4f6b52); font-size: 0.9rem; }
+
+@media (max-width: 760px) {
+  .psection { padding: 18px; }
+}
