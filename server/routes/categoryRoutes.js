@@ -1,8 +1,9 @@
-
+import protect from '../middleware/authMiddleware.js';
 import express from 'express';
 import * as controller from '../controllers/categoryController.js';
 
 const router = express.Router();
+router.use(protect);
 
 router.route('/')
   .get(controller.getAll)
