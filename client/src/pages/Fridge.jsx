@@ -73,7 +73,7 @@ function Fridge() {
 
   const [cat, setCat] = useState('All')
   const [soonOnly, setSoonOnly] = useState(false)
-  const [pending, setPending] = useState(null) // a food item, or 'all'
+  const [pending, setPending] = useState(null) // the food item to delete
   const [busy, setBusy] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
@@ -123,8 +123,7 @@ function Fridge() {
     setBusy(true)
     setDeleteError('')
     try {
-      const targets = pending === 'all' ? foods : [pending]
-      await Promise.all(targets.map((food) => foodApi.remove(keyOf(food))))
+      await foodApi.remove(keyOf(pending))
       setPending(null)
       setCat('All')
       reload()
@@ -143,18 +142,7 @@ function Fridge() {
           <p className="fridge-head__sub">
             {plural(foods.length, 'item')} · {soonCount} expiring soon · {expiredCount} expired
           </p>
-          {foods.length > 0 && (
-            <button type="button" className="fridge-head__clear" onClick={() => setPending('all')}>
-              Delete all
-            </button>
-          )}
         </div>
-        <Link to="/foods/new" className="fr-btn fridge-head__add">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Add food
-        </Link>
       </section>
 
       {foods.length > 0 && (
@@ -278,20 +266,7 @@ function Fridge() {
 
       <div className="fr-gingham" aria-hidden="true" />
 
-      {pending === 'all' && (
-        <ConfirmDialog
-          title={foods.length === 1 ? 'Delete 1 item?' : `Delete all ${foods.length} items?`}
-          text="Your whole fridge will be emptied. This can't be undone."
-          art={<FoodArt kind="jar" size={90} label="Empty jar" />}
-          busy={busy}
-          error={deleteError}
-          confirmLabel={foods.length === 1 ? 'Delete it' : 'Delete everything'}
-          onCancel={closeDialog}
-          onConfirm={confirmDelete}
-        />
-      )}
-
-      {pending && pending !== 'all' && (
+      {pending && (
         <ConfirmDialog
           title={`Delete ${pending.name}?`}
           text="It will be removed from your fridge. This can't be undone."

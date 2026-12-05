@@ -392,3 +392,17 @@
   background: var(--fr-expired);
   color: #fff;
 }
+
+/* Delete all as a red pill */
+.mf-delall {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 12px; padding: 8px 18px;
+  border: 2px solid var(--fr-expired); border-radius: 999px;
+  background: var(--fr-expired-bg); color: var(--fr-expired);
+  font: 800 14px 'Outfit', sans-serif; text-decoration: none;
+  cursor: pointer; transition: background .15s, color .15s;
+}
+.mf-delall:hover { background: var(--fr-expired); color: #fff; }
+.mf-page .mf-delall { text-decoration: none; border: 2px solid var(--fr-expired); border-radius: 999px; padding: 8px 18px; background: var(--fr-expired-bg); color: var(--fr-expired); }
+.mf-page .mf-delall:hover { background: var(--fr-expired); color: #fff; }
+.mf-delall-wrap { all: unset; cursor: pointer; display: inline-block; margin-top: 12px; }

@@ -1,11 +1,12 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ErrorMessage, Spinner } from '../../components/Feedback'
-import ThemeToggle from '../../components/ThemeToggle'
 import { useAuth } from '../../context/auth-context'
-import { profileApi } from '../../api/services'
+import { foodApi, profileApi } from '../../api/services'
 import useAsync from '../../hooks/useAsync'
 import './ProfileLayout.css'
 import './ProfileShell.css'
+import '../Fridge.css'
 
 const SECTIONS = [
   { to: '/profile/personal', label: 'Personal Info', icon: 'user' },
@@ -35,7 +36,7 @@ const ICONS = {
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </>
   ),
-  moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
+  trash: <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />,
   logout: (
     <>
       <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
@@ -72,11 +73,76 @@ function Icon({ name }) {
   )
 }
 
+// "Empty fridge": loads how many items there are, asks to confirm, then deletes them all
+function EmptyFridgeDialog({ userId, onClose }) {
+  const [foods, setFoods] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+  const cancelRef = useRef(null)
+
+  useEffect(() => {
+    cancelRef.current?.focus()
+    foodApi
+      .list(userId)
+      .then(setFoods)
+      .catch((err) => setError(err?.message || 'Could not load your fridge.'))
+  }, [userId])
+
+  async function emptyIt() {
+    setBusy(true)
+    setError('')
+    try {
+      await Promise.all(foods.map((food) => foodApi.remove(food.id ?? food._id)))
+      setDone(true)
+    } catch (err) {
+      setError(err?.message || 'Could not empty the fridge. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const count = foods?.length ?? 0
+  let title = 'Empty fridge?'
+  let text = 'Checking your fridge…'
+  if (done) {
+    title = 'Fridge emptied'
+    text = 'All items were removed.'
+  } else if (foods && count === 0) {
+    title = 'Already empty'
+    text = 'There is nothing in your fridge to delete.'
+  } else if (foods) {
+    title = count === 1 ? 'Delete 1 item?' : `Delete all ${count} items?`
+    text = "Your whole fridge will be emptied. This can't be undone."
+  }
+
+  return (
+    <div className="fridge-overlay" onKeyDown={(event) => event.key === 'Escape' && !busy && onClose()}>
+      <div className="fridge-dialog" role="dialog" aria-modal="true" aria-labelledby="empty-title">
+        <h2 id="empty-title" className="fr-display fridge-dialog__title">{title}</h2>
+        <p className="fridge-dialog__text">{text}</p>
+        {error && <p className="fridge-dialog__error" role="alert">{error}</p>}
+        <div className="fridge-dialog__actions">
+          <button ref={cancelRef} type="button" className="fr-btn fr-btn--ghost" onClick={onClose} disabled={busy}>
+            {done || count === 0 ? 'Close' : 'Cancel'}
+          </button>
+          {!done && count > 0 && (
+            <button type="button" className="fr-btn fridge-btn--danger" onClick={emptyIt} disabled={busy}>
+              {busy ? 'Deleting…' : count === 1 ? 'Delete it' : 'Delete everything'}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // Spotify-style profile: one column, a gear button that opens a settings list,
 // and a back button on every inner screen.
 function ProfileLayout() {
   const { status, data, error, reload, setData } = useAsync(profileApi.get)
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
+  const [emptyOpen, setEmptyOpen] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [searchParams] = useSearchParams()
@@ -134,11 +200,14 @@ function ProfileLayout() {
 
           <ul className="profile-settings__list">
             <li>
-              <div className="profile-settings__row">
-                <Icon name="moon" />
-                <span className="profile-settings__label">Dark mode</span>
-                <ThemeToggle />
-              </div>
+              <button
+                type="button"
+                className="profile-settings__row profile-settings__row--danger"
+                onClick={() => setEmptyOpen(true)}
+              >
+                <Icon name="trash" />
+                <span className="profile-settings__label">Empty fridge</span>
+              </button>
             </li>
             <li>
               <button
@@ -159,6 +228,7 @@ function ProfileLayout() {
           {status === 'ready' && <Outlet context={{ profile: data, setProfile: setData }} />}
         </div>
       )}
+      {emptyOpen && <EmptyFridgeDialog userId={user.id} onClose={() => setEmptyOpen(false)} />}
     </div>
   )
 }
