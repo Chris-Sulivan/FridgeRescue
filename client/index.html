@@ -6,11 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FridgeRescue</title>
     <script>
-      // Apply the saved theme before the page paints so it does not flash light first
+      // Dark mode was removed: clear any saved choice so nobody gets stuck in it
       try {
-        if (localStorage.getItem('fridgerescue-theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark'
-        }
+        localStorage.removeItem('fridgerescue-theme')
       } catch (e) {}
     </script>
   </head>

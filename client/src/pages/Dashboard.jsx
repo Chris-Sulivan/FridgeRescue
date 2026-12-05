@@ -319,7 +319,8 @@ function Dashboard() {
             {active.items.length === 0 && <div className="dash-panel__empty">Nothing here yet.</div>}
 
             <div className="dash-panel__actions">
-              <Link to="/foods/new" className="fr-btn">Add food</Link>
+              {/* Shelf 1–3 are preselected in the form; the Drawer means "no shelf" */}
+              <Link to={active.id <= 3 ? `/foods/new?shelf=${active.id}` : '/foods/new'} className="fr-btn">Add food</Link>
               <Link to="/fridge" className="fr-btn fr-btn--ghost">Open in My Fridge</Link>
             </div>
           </aside>

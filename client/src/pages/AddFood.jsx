@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import FoodForm from '../components/FoodForm'
 import { ErrorMessage, Spinner } from '../components/Feedback'
 import { foodApi, lookupApi } from '../api/services'
@@ -9,6 +9,10 @@ import useAsync from '../hooks/useAsync'
 function AddFood() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  // /foods/new?shelf=3 (from the Dashboard) starts with that shelf picked; it can still be changed
+  const [searchParams] = useSearchParams()
+  const shelfParam = searchParams.get('shelf')
+  const startShelf = ['1', '2', '3'].includes(shelfParam) ? shelfParam : ''
 
   // categories + units for the dropdowns, and the current fridge so each shelf shows what's on it
   const load = useCallback(async () => {
@@ -33,6 +37,7 @@ function AddFood() {
   return (
     <FoodForm
       mode="add"
+      initial={{ shelf: startShelf }}
       categories={data.categories}
       units={data.units}
       existing={data.foods}

@@ -1,110 +1,140 @@
-import { useCallback, useMemo } from 'react'
-import { Link } from 'react-router-dom'
-import { ErrorMessage, Spinner } from '../../components/Feedback'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { foodApi } from '../../api/services'
 import { useAuth } from '../../context/auth-context'
 import { useProfile } from '../../context/profile-context'
-import useAsync from '../../hooks/useAsync'
-import { getDaysLeft, getExpirationLabel, getExpirationStatus } from '../../utils/expiration'
-import { summarizeFoods } from '../../utils/summary'
-import { formatDate } from '../../utils/format'
-import './MyProfile.css'
+import '../Fridge.css'
 
-function initialOf(name) {
-  return (name || '?').trim().charAt(0).toUpperCase()
-}
-
-// One square in the grid: color = fresh / expiring / expired, tap to edit the item
-function FoodTile({ food }) {
-  const daysLeft = getDaysLeft(food.expirationDate)
-  const status = getExpirationStatus(daysLeft)
-
-  return (
-    <Link
-      to={`/foods/${food.id}/edit`}
-      className={`profile-tile profile-tile--${status}`}
-      aria-label={`${food.name}, ${getExpirationLabel(daysLeft)}. Edit`}
-    >
-      <span className="profile-tile__name">{food.name}</span>
-      <span className="profile-tile__meta">{food.category}</span>
-      <span className="profile-tile__status">{getExpirationLabel(daysLeft)}</span>
-    </Link>
-  )
-}
-
+// The Settings list (right panel of the profile page)
 function MyProfile() {
-  const { profile } = useProfile()
-  const { user } = useAuth()
+  const { profile, foods, reloadFoods } = useProfile()
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  const [emptyOpen, setEmptyOpen] = useState(false)
 
-  // The food list is optional here: if it fails, still show the profile header
-  const loadFoods = useCallback(() => foodApi.list(user.id), [user.id])
-  const { status, data: foods } = useAsync(loadFoods)
+  const reminders = profile.notifications?.expirationReminders
 
-  const list = useMemo(() => foods ?? [], [foods])
-  const summary = useMemo(() => summarizeFoods(list), [list])
-  // Most urgent first, same as My Fridge
-  const sortedFoods = useMemo(
-    () => [...list].sort((a, b) => getDaysLeft(a.expirationDate) - getDaysLeft(b.expirationDate)),
-    [list],
-  )
+  const rows = [
+    { to: '/profile/personal', icon: 'A', bg: '#FFE58A', label: 'Personal info', hint: 'Edit your name' },
+    { to: '/profile/preferences', icon: 'F', bg: '#DDF2D9', label: 'Food preferences', hint: 'Diet, cooking style, favorites' },
+    { to: '/profile/notifications', icon: 'N', bg: '#FFE2C2', label: 'Notifications', hint: reminders ? 'Reminders on' : 'Reminders off' },
+    { to: '/profile/security', icon: 'S', bg: '#E3E6F5', label: 'Account & security', hint: 'Change password' },
+  ]
 
-  const joined = profile.createdAt ? formatDate(String(profile.createdAt).slice(0, 10)) : null
+  function handleLogout() {
+    logout()
+    navigate('/login')
+  }
 
   return (
-    <div className="ig">
-      <header className="ig__header">
-        <div className="ig__avatar-ring">
-          <div className="ig__avatar" aria-hidden="true">{initialOf(profile.name)}</div>
-        </div>
+    <section aria-labelledby="settings-title">
+      <h2 id="settings-title" className="pf-panel__title">Settings</h2>
 
-        <div className="ig__info">
-          <div className="ig__top">
-            <h1 className="ig__name">{profile.name}</h1>
-            <Link to="/profile/personal" className="button button--secondary button--small">
-              Edit profile
+      <ul className="pf-set-list">
+        {rows.map((row) => (
+          <li key={row.to}>
+            <Link to={row.to} className="pf-set">
+              <span className="pf-set__icon" style={{ background: row.bg }} aria-hidden="true">{row.icon}</span>
+              <span className="pf-set__text">
+                <span className="pf-set__label">{row.label}</span>
+                <span className="pf-set__hint">{row.hint}</span>
+              </span>
+              <span aria-hidden="true">→</span>
             </Link>
-          </div>
+          </li>
+        ))}
 
-          <ul className="ig__stats" aria-label="Your fridge at a glance">
-            <li><strong>{summary.total}</strong> {summary.total === 1 ? 'item' : 'items'}</li>
-            <li><strong>{summary.expiring}</strong> expiring soon</li>
-            <li><strong>{summary.expired}</strong> expired</li>
-          </ul>
+        <li>
+          <button type="button" className="pf-set pf-set--danger" onClick={() => setEmptyOpen(true)}>
+            <span className="pf-set__icon" style={{ background: '#FBD5D0' }} aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+              </svg>
+            </span>
+            <span className="pf-set__text">
+              <span className="pf-set__label">Empty fridge</span>
+              <span className="pf-set__hint">
+                {foods.length === 0 ? 'Nothing to delete' : `Delete all ${foods.length} item${foods.length === 1 ? '' : 's'}`}
+              </span>
+            </span>
+          </button>
+        </li>
 
-          <p className="ig__bio">
-            <span>{profile.email}</span>
-            {joined && <span>Member since {joined}</span>}
-          </p>
+        <li>
+          <button type="button" className="pf-set pf-set--danger" onClick={handleLogout}>
+            <span className="pf-set__icon" style={{ background: '#FBD5D0' }} aria-hidden="true">←</span>
+            <span className="pf-set__text">
+              <span className="pf-set__label">Log out</span>
+              <span className="pf-set__hint">See you soon</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+
+      {emptyOpen && (
+        <EmptyFridgeDialog
+          foods={foods}
+          onClose={() => setEmptyOpen(false)}
+          onEmptied={reloadFoods}
+        />
+      )}
+    </section>
+  )
+}
+
+// Asks to confirm, then deletes every item in the fridge
+function EmptyFridgeDialog({ foods, onClose, onEmptied }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+  const cancelRef = useRef(null)
+  const count = foods.length
+
+  useEffect(() => {
+    cancelRef.current?.focus()
+  }, [])
+
+  async function emptyIt() {
+    setBusy(true)
+    setError('')
+    try {
+      await Promise.all(foods.map((food) => foodApi.remove(food.id ?? food._id)))
+      setDone(true)
+      onEmptied()
+    } catch (err) {
+      setError(err?.message || 'Could not empty the fridge. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  let title = count === 1 ? 'Delete 1 item?' : `Delete all ${count} items?`
+  let text = "Your whole fridge will be emptied. This can't be undone."
+  if (done) {
+    title = 'Fridge emptied'
+    text = 'All items were removed.'
+  } else if (count === 0) {
+    title = 'Already empty'
+    text = 'There is nothing in your fridge to delete.'
+  }
+
+  return (
+    <div className="fridge-overlay" onKeyDown={(event) => event.key === 'Escape' && !busy && onClose()}>
+      <div className="fridge-dialog" role="dialog" aria-modal="true" aria-labelledby="empty-title">
+        <h2 id="empty-title" className="fr-display fridge-dialog__title">{title}</h2>
+        <p className="fridge-dialog__text">{text}</p>
+        {error && <p className="fridge-dialog__error" role="alert">{error}</p>}
+        <div className="fridge-dialog__actions">
+          <button ref={cancelRef} type="button" className="fr-btn fr-btn--ghost" onClick={onClose} disabled={busy}>
+            {done || count === 0 ? 'Close' : 'Cancel'}
+          </button>
+          {!done && count > 0 && (
+            <button type="button" className="fr-btn fridge-btn--danger" onClick={emptyIt} disabled={busy}>
+              {busy ? 'Deleting…' : count === 1 ? 'Delete it' : 'Delete everything'}
+            </button>
+          )}
         </div>
-      </header>
-
-      <div className="ig__tabs">
-        <span className="ig__tab">
-          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
-            <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z" />
-          </svg>
-          My food
-        </span>
       </div>
-
-      {status === 'loading' && <Spinner label="Loading your food…" />}
-      {status === 'error' && <ErrorMessage message="Could not load your food items right now." />}
-
-      {status === 'ready' && sortedFoods.length === 0 && (
-        <div className="ig__empty">
-          <h2>No food yet</h2>
-          <p>Add your first item to see it here.</p>
-          <Link to="/foods/new" className="button">+ Add food</Link>
-        </div>
-      )}
-
-      {sortedFoods.length > 0 && (
-        <div className="ig__grid">
-          {sortedFoods.map((food) => (
-            <FoodTile key={food.id} food={food} />
-          ))}
-        </div>
-      )}
     </div>
   )
 }

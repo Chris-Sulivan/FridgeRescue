@@ -129,3 +129,17 @@
     color: #fff;
   }
 }
+
+/* Same avatar as the profile page: yellow circle, black outline, black letter */
+.fr-nav__avatar {
+  box-sizing: border-box;
+  border: 3px solid var(--fr-ink, #1b1b1b);
+  background: #f2d15c;
+  color: var(--fr-ink, #1b1b1b);
+  font-weight: 900;
+}
+.fr-nav__avatar:hover,
+.fr-nav__avatar.active {
+  background: #f2d15c;
+  box-shadow: 4px 4px 0 var(--fr-ink, #1b1b1b);
+}
