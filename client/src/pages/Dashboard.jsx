@@ -10,11 +10,13 @@ import './Dashboard.css'
 
 // The four areas inside the fridge (positions in px inside the main compartment)
 const ZONES = [
-  { id: 1, name: 'Shelf 1', top: 10, h: 140, size: 80 },
-  { id: 2, name: 'Shelf 2', top: 158, h: 140, size: 80 },
-  { id: 3, name: 'Shelf 3', top: 306, h: 120, size: 72 },
-  { id: 4, name: 'Drawer', top: 434, h: 80, size: 54 },
+  { id: 1, name: 'Shelf 1', top: 10, h: 140 },
+  { id: 2, name: 'Shelf 2', top: 158, h: 140 },
+  { id: 3, name: 'Shelf 3', top: 306, h: 120 },
+  { id: 4, name: 'Drawer', top: 434, h: 80 },
 ]
+// Every food drawing in the fridge uses the same size, on any shelf or the drawer
+const FOOD_SIZE = 66
 const PER_ZONE = 4
 const ZOOM = 1.75
 
@@ -205,7 +207,7 @@ function Dashboard() {
                       {open &&
                         zone.items.slice(0, PER_ZONE).map((food, index) => (
                           <span key={keyOf(food)} className="dash-pop" style={{ animationDelay: `${0.6 + index * 0.12}s` }}>
-                            <FoodArt kind={food.kind} size={zone.size} label={food.name} />
+                            <FoodArt kind={food.kind} size={FOOD_SIZE} label={food.name} />
                           </span>
                         ))}
                       {open && zone.items.length > PER_ZONE && (
