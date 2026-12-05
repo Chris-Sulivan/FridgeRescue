@@ -326,21 +326,6 @@ function Dashboard() {
         )}
       </div>
 
-      <section className="fr-card dash-use">
-        <div className="dash-use__head">
-          <div>
-            <h2 className="fr-display dash-use__title">Use first</h2>
-            <p className="dash-use__sub">Expiring soon or expired, most urgent at the top.</p>
-          </div>
-          <Link to="/fridge" className="dash-use__link">Open My Fridge →</Link>
-        </div>
-        {useFirst.length === 0 ? (
-          <p className="dash-use__none">Nothing is expiring soon. Nice work!</p>
-        ) : (
-          useFirst.map((food) => <FoodRow key={keyOf(food)} food={food} artSize={58} wide />)
-        )}
-      </section>
-
       <div className="fr-gingham" aria-hidden="true" />
     </div>
   )

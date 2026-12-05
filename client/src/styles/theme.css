@@ -122,3 +122,16 @@ html body,
 #root > main {
   background: var(--fr-yellow) !important;
 }
+
+/* Matte glass: translucent instead of solid white */
+main {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.fr-card {
+  background: rgba(255, 255, 255, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}

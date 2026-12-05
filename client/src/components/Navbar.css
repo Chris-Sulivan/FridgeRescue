@@ -121,3 +121,11 @@
     background: #fff;
   }
 }
+
+/* Active pill on phone */
+@media (max-width: 900px) {
+  .fr-nav__links:not(.fr-nav__links--guest) .fr-pill.active {
+    background: var(--fr-ink);
+    color: #fff;
+  }
+}
