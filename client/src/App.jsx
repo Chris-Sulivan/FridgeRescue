@@ -13,6 +13,8 @@ import PersonalInfo from './pages/profile/PersonalInfo'
 import FoodPreferences from './pages/profile/FoodPreferences'
 import Notifications from './pages/profile/Notifications'
 import AccountSecurity from './pages/profile/AccountSecurity'
+import Recipes from './pages/Recipes'
+import NotFound from './pages/NotFound'
 
 function App() {
   return (
@@ -30,6 +32,7 @@ function App() {
             <Route path="/fridge" element={<Fridge />} />
             <Route path="/foods/new" element={<AddFood />} />
             <Route path="/foods/:id/edit" element={<EditFood />} />
+            <Route path="/recipes" element={<Recipes />} />
             <Route path="/profile" element={<ProfileLayout />}>
               <Route index element={<MyProfile />} />
               <Route path="personal" element={<PersonalInfo />} />
@@ -39,7 +42,7 @@ function App() {
             </Route>
           </Route>
 
-          <Route path="*" element={<h1>Page not found</h1>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </>

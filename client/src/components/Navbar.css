@@ -143,3 +143,7 @@
   background: #f2d15c;
   box-shadow: 4px 4px 0 var(--fr-ink, #1b1b1b);
 }
+
+/* Recipes is a real link now (to the coming-soon page), still dashed */
+.fr-pill--soon { cursor: pointer; }
+.fr-pill--soon:hover { transform: translateY(-2px); }

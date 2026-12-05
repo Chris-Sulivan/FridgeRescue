@@ -29,7 +29,7 @@ function Navbar() {
           <nav id="main-menu" className="fr-nav__links" aria-label="Main" onClick={() => setMenuOpen(false)}>
             <NavLink to="/dashboard" className="fr-pill">Dashboard<Arrow /></NavLink>
             <NavLink to="/fridge" className="fr-pill">My Fridge<Arrow /></NavLink>
-            <span className="fr-pill fr-pill--soon" aria-disabled="true">Recipes · soon</span>
+            <NavLink to="/recipes" className="fr-pill fr-pill--soon">Recipes · soon</NavLink>
             <NavLink to="/profile" className="fr-pill">My Profile<Arrow /></NavLink>
           </nav>
 
