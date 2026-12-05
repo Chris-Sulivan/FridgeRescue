@@ -21,6 +21,8 @@ export function setToken(token) {
   }
 }
 
+const SERVER_DOWN = "We can't reach the server right now. Please try again in a minute."
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message)
@@ -44,7 +46,7 @@ export async function request(path, { method = 'GET', body } = {}) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new ApiError('Cannot reach the server. Check your connection and try again.', 0)
+    throw new ApiError(SERVER_DOWN, 0)
   }
 
   let data = null
@@ -61,6 +63,8 @@ export async function request(path, { method = 'GET', body } = {}) {
       setToken(null)
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
     }
+    // 502/503/504 = the backend is down or restarting (the Vite proxy answers for it)
+    if ([502, 503, 504].includes(response.status)) throw new ApiError(SERVER_DOWN, response.status)
     throw new ApiError(data?.message || `Request failed (${response.status})`, response.status)
   }
 

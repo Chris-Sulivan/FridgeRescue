@@ -1,13 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import FormField from '../components/FormField'
-import { ErrorMessage } from '../components/Feedback'
-import ThemeLogo from '../components/ThemeLogo'
+import AuthLayout, { AuthField } from '../components/AuthLayout'
 import { useAuth } from '../context/auth-context'
-import '../components/FoodForm.css'
-import './AuthForm.css'
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/
+const MIN_PASSWORD = 8
 
 // Same rules as the server (authController.js) so users get the message before sending
 function validate({ name, email, password, confirmPassword }) {
@@ -20,7 +17,7 @@ function validate({ name, email, password, confirmPassword }) {
   else if (!EMAIL_PATTERN.test(email.trim())) errors.email = 'Enter a valid email address.'
 
   if (!password) errors.password = 'Password is required.'
-  else if (password.length < 8) errors.password = 'Use at least 8 characters.'
+  else if (password.length < MIN_PASSWORD) errors.password = `Use at least ${MIN_PASSWORD} characters.`
 
   if (!confirmPassword) errors.confirmPassword = 'Please confirm your password.'
   else if (confirmPassword !== password) errors.confirmPassword = 'Passwords do not match.'
@@ -64,27 +61,60 @@ function Register() {
     }
   }
 
+  const longEnough = values.password.length >= MIN_PASSWORD
+  const passwordHint = !errors.password && (
+    <span className={longEnough ? 'au-hint is-ok' : 'au-hint'}>
+      {longEnough ? '✓ ' : ''}At least {MIN_PASSWORD} characters
+    </span>
+  )
+
   return (
-    <form className="food-form auth-form" onSubmit={handleSubmit} noValidate>
-      <ThemeLogo className="auth-form__logo" />
-      <h1 className="auth-form__title">Create your account</h1>
-      <p className="auth-form__subtitle">Start tracking your food and waste less.</p>
+    <AuthLayout
+      word="EGGS"
+      hero="egg"
+      slogan="Every egg deserves a rescue."
+      title="Join the rescue"
+      subtitle="Create your account — it takes a minute."
+    >
+      <form onSubmit={handleSubmit} noValidate style={{ display: 'contents' }}>
+        {apiError && <p className="au-alert" role="alert">{apiError}</p>}
 
-      <ErrorMessage message={apiError} />
+        <AuthField label="Name" name="name" type="text" autoComplete="name" placeholder="Your name" value={values.name} onChange={handleChange} error={errors.name} />
+        <AuthField label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={values.email} onChange={handleChange} error={errors.email} />
 
-      <FormField label="Name" name="name" type="text" autoComplete="name" value={values.name} onChange={handleChange} error={errors.name} />
-      <FormField label="Email" name="email" type="email" autoComplete="email" value={values.email} onChange={handleChange} error={errors.email} />
-      <FormField label="Password" name="password" type="password" autoComplete="new-password" value={values.password} onChange={handleChange} error={errors.password} />
-      <FormField label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" value={values.confirmPassword} onChange={handleChange} error={errors.confirmPassword} />
+        <div className="au-pair">
+          <AuthField
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="8+ characters"
+            value={values.password}
+            onChange={handleChange}
+            error={errors.password}
+            hint={passwordHint}
+          />
+          <AuthField
+            label="Confirm password"
+            name="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            placeholder="Repeat it"
+            value={values.confirmPassword}
+            onChange={handleChange}
+            error={errors.confirmPassword}
+          />
+        </div>
 
-      <button type="submit" className="button" disabled={submitting}>
-        {submitting ? 'Creating account…' : 'Create account'}
-      </button>
+        <button type="submit" className="au-submit" disabled={submitting}>
+          {submitting ? 'Creating account…' : 'Create account'}
+        </button>
+      </form>
 
-      <p className="auth-form__footer">
+      <p className="au-foot">
         Already have an account? <Link to="/login">Log in</Link>
       </p>
-    </form>
+    </AuthLayout>
   )
 }
 
