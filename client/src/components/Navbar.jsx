@@ -2,7 +2,16 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../context/auth-context'
 import ThemeLogo from './ThemeLogo'
+import '../styles/theme.css'
 import './Navbar.css'
+
+function Arrow() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+      <path d="M7 17L17 7M9 7h8v8" />
+    </svg>
+  )
+}
 
 function Navbar() {
   const { user, isAuthenticated } = useAuth()
@@ -10,20 +19,27 @@ function Navbar() {
   const initial = (user?.name || '?').charAt(0).toUpperCase()
 
   return (
-    <header className={menuOpen ? 'navbar navbar--open' : 'navbar'}>
-      <Link
-        to={isAuthenticated ? '/dashboard' : '/login'}
-        className="navbar__brand"
-        aria-label="FridgeRescue home"
-      >
-        <ThemeLogo className="navbar__logo" />
+    <header className={menuOpen ? 'fr-nav is-open' : 'fr-nav'}>
+      <Link to={isAuthenticated ? '/dashboard' : '/login'} className="fr-nav__brand" aria-label="FridgeRescue home">
+        <ThemeLogo className="fr-nav__logo" />
       </Link>
 
       {isAuthenticated ? (
         <>
+          <nav id="main-menu" className="fr-nav__links" aria-label="Main" onClick={() => setMenuOpen(false)}>
+            <NavLink to="/dashboard" className="fr-pill">Dashboard<Arrow /></NavLink>
+            <NavLink to="/fridge" className="fr-pill">My Fridge<Arrow /></NavLink>
+            <span className="fr-pill fr-pill--soon" aria-disabled="true">Recipes · soon</span>
+            <NavLink to="/profile" className="fr-pill">My Profile<Arrow /></NavLink>
+          </nav>
+
+          <NavLink to="/profile" className="fr-nav__avatar" aria-label="My Profile" title="My Profile">
+            {initial}
+          </NavLink>
+
           <button
             type="button"
-            className="navbar__menu-button"
+            className="fr-nav__menu"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="main-menu"
@@ -31,35 +47,12 @@ function Navbar() {
           >
             {menuOpen ? '✕' : '☰'}
           </button>
-
-          {/* Clicking any link closes the phone menu */}
-          <nav
-            id="main-menu"
-            className="navbar__links"
-            aria-label="Main"
-            onClick={() => setMenuOpen(false)}
-          >
-            <NavLink to="/dashboard" className="navbar__pill">Dashboard</NavLink>
-            <NavLink to="/fridge" className="navbar__pill">My Fridge</NavLink>
-            <span className="navbar__pill navbar__pill--soon">
-              Recipes <span className="navbar__tag">soon</span>
-            </span>
-            <NavLink
-              to="/profile"
-              className="navbar__pill navbar__avatar"
-              aria-label="My Profile"
-              title="My Profile"
-            >
-              <span className="navbar__avatar-initial" aria-hidden="true">{initial}</span>
-              <span className="navbar__avatar-label">My Profile</span>
-            </NavLink>
-          </nav>
         </>
       ) : (
-        <div className="navbar__account">
-          <NavLink to="/login">Login</NavLink>
-          <NavLink to="/register">Register</NavLink>
-        </div>
+        <nav className="fr-nav__links fr-nav__links--guest" aria-label="Account">
+          <NavLink to="/login" className="fr-pill">Log in<Arrow /></NavLink>
+          <NavLink to="/register" className="fr-pill">Register<Arrow /></NavLink>
+        </nav>
       )}
     </header>
   )

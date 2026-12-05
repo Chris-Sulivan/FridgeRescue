@@ -60,7 +60,6 @@ function MyProfile() {
         <div className="ig__info">
           <div className="ig__top">
             <h1 className="ig__name">{profile.name}</h1>
-            <span className="ig__badge">Active account</span>
             <Link to="/profile/personal" className="button button--secondary button--small">
               Edit profile
             </Link>
