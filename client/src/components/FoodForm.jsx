@@ -1,156 +1,178 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import FoodArt, { foodKind } from './FoodArt'
+import { getDaysLeft, getExpirationLabel, getExpirationStatus } from '../utils/expiration'
 import './FoodForm.css'
 
-const CATEGORIES = ['Dairy', 'Fruits', 'Vegetables', 'Meat', 'Other']
-const UNITS = ['pieces', 'g', 'kg', 'ml', 'L', 'pack']
-const SHELVES = [1, 2, 3]
-
-const EMPTY_FOOD = {
-  name: '',
-  category: 'Dairy',
-  quantity: 1,
-  unit: 'pieces',
-  shelf: 1,
-  expirationDate: '',
+// eslint-disable-next-line react-refresh/only-export-components
+export function optionId(option) {
+  return String(option?.id ?? option?._id ?? '')
 }
 
-// Returns an object with one message per field that has a problem
+// eslint-disable-next-line react-refresh/only-export-components
+export function optionName(option) {
+  return option?.name || option?.label || option?.symbol || ''
+}
+
+const EMPTY = { name: '', quantity: '', unitId: '', categoryId: '', shelf: '', expirationDate: '' }
+
 function validate(values) {
-  const errors = {}
-
-  if (!String(values.name).trim()) {
-    errors.name = 'Food name is required.'
+  return {
+    name: String(values.name).trim() ? '' : 'Please enter a food name.',
+    quantity: Number(values.quantity) > 0 ? '' : 'Quantity must be greater than 0.',
+    unitId: values.unitId ? '' : 'Please choose a unit.',
+    categoryId: values.categoryId ? '' : 'Please choose a category.',
+    expirationDate: values.expirationDate ? '' : 'Please pick an expiration date.',
   }
-  if (values.quantity === '' || Number(values.quantity) <= 0) {
-    errors.quantity = 'Quantity must be greater than 0.'
-  }
-  if (!values.expirationDate) {
-    errors.expirationDate = 'Expiration date is required.'
-  }
-
-  return errors
 }
 
-// One form for both adding and editing.
-// Pass initialValues to edit an existing item; leave it out to add a new one.
-function FoodForm({ initialValues, onSave, onCancel }) {
-  const isEditing = Boolean(initialValues)
-  const [values, setValues] = useState({ ...EMPTY_FOOD, ...initialValues })
-  const [errors, setErrors] = useState({})
+const MAX_ON_BOARD = 6
 
-  function handleChange(event) {
-    const { name, value } = event.target
-    setValues((current) => ({ ...current, [name]: value }))
+// existing: foods already in the fridge (the item being edited is left out by the page)
+function FoodForm({ mode = 'add', initial, categories = [], units = [], existing = [], onSubmit }) {
+  const [values, setValues] = useState({ ...EMPTY, ...initial })
+  const [tried, setTried] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [serverError, setServerError] = useState('')
+
+  const editing = mode === 'edit'
+  const errors = validate(values)
+  const valid = Object.values(errors).every((message) => !message)
+  const shown = (field) => (tried ? errors[field] : '')
+
+  const categoryName = optionName(categories.find((c) => optionId(c) === String(values.categoryId)))
+  const kind = foodKind(values.name, categoryName)
+
+  let preview = null
+  if (values.expirationDate) {
+    const days = getDaysLeft(values.expirationDate)
+    preview = { status: getExpirationStatus(days), label: getExpirationLabel(days) }
   }
 
-  function handleSubmit(event) {
+  function set(field) {
+    return (event) => setValues((current) => ({ ...current, [field]: event.target.value }))
+  }
+
+  function pickShelf(number) {
+    setValues((current) => ({ ...current, shelf: current.shelf === String(number) ? '' : String(number) }))
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault()
-
-    const foundErrors = validate(values)
-    setErrors(foundErrors)
-    if (Object.keys(foundErrors).length > 0) return
-
-    onSave({
-      ...values,
-      name: String(values.name).trim(),
-      quantity: Number(values.quantity),
-      shelf: Number(values.shelf),
-    })
-  }
-
-  function fieldClass(fieldName) {
-    return errors[fieldName]
-      ? 'food-form__field food-form__field--error'
-      : 'food-form__field'
+    setTried(true)
+    setServerError('')
+    if (!valid) return
+    setSaving(true)
+    try {
+      await onSubmit({ ...values, name: String(values.name).trim(), quantity: Number(values.quantity) })
+    } catch (err) {
+      setServerError(err?.message || 'Could not save. Please try again.')
+      setSaving(false)
+    }
   }
 
   return (
-    <form className="food-form" onSubmit={handleSubmit} noValidate>
-      <h1>{isEditing ? 'Edit food' : 'Add food'}</h1>
+    <section className="ff">
+      <Link to="/fridge" className="ff-back">← My Fridge</Link>
+      <h1 className="fr-display ff-title">{editing ? `Edit ${values.name || 'food'}` : 'Add food'}</h1>
+      <p className="ff-sub">
+        {editing
+          ? 'Change anything and save — your counts update everywhere.'
+          : 'Pick a shelf and watch it land. Fill in the details below.'}
+      </p>
 
-      <div className={fieldClass('name')}>
-        <label htmlFor="food-name">Food name</label>
-        <input
-          id="food-name"
-          name="name"
-          type="text"
-          placeholder="Milk"
-          value={values.name}
-          onChange={handleChange}
-        />
-        {errors.name && <p className="food-form__error">{errors.name}</p>}
-      </div>
+      <form className="fr-card ff-card" onSubmit={handleSubmit} noValidate>
+        {serverError && <p className="ff-banner" role="alert">{serverError}</p>}
 
-      <div className={fieldClass('category')}>
-        <label htmlFor="food-category">Category</label>
-        <select
-          id="food-category"
-          name="category"
-          value={values.category}
-          onChange={handleChange}
-        >
-          {CATEGORIES.map((category) => (
-            <option key={category} value={category}>{category}</option>
-          ))}
-        </select>
-      </div>
-
-      <div className="food-form__row">
-        <div className={fieldClass('quantity')}>
-          <label htmlFor="food-quantity">Quantity</label>
-          <input
-            id="food-quantity"
-            name="quantity"
-            type="number"
-            min="1"
-            value={values.quantity}
-            onChange={handleChange}
-          />
-          {errors.quantity && <p className="food-form__error">{errors.quantity}</p>}
+        <div className="ff-shelves">
+          {[1, 2, 3].map((number) => {
+            const picked = values.shelf === String(number)
+            const onShelf = existing.filter((food) => Number(food.shelf) === number)
+            const extra = onShelf.length - MAX_ON_BOARD
+            return (
+              <button key={number} type="button" className={picked ? 'ff-shelf is-picked' : 'ff-shelf'} aria-pressed={picked} onClick={() => pickShelf(number)}>
+                <span className="ff-shelf__label">
+                  Shelf {number}
+                  <small className="ff-shelf__count">
+                    {onShelf.length === 0 ? 'Empty' : `${onShelf.length} item${onShelf.length === 1 ? '' : 's'}`}
+                  </small>
+                </span>
+                <span className="ff-shelf__board">
+                  {onShelf.slice(0, MAX_ON_BOARD).map((food) => (
+                    <span key={food.id ?? food._id} className="ff-old" title={food.name}>
+                      <FoodArt kind={foodKind(food.name, food.category)} size={54} label={food.name} />
+                    </span>
+                  ))}
+                  {extra > 0 && <span className="ff-more">+{extra}</span>}
+                  {picked && (
+                    <span className="ff-land" key={kind}>
+                      <FoodArt kind={kind} size={84} label={values.name || 'Food'} />
+                    </span>
+                  )}
+                </span>
+              </button>
+            )
+          })}
+          {!values.shelf && <p className="ff-note">No shelf picked — it will be listed under "No shelf". Shelf is optional.</p>}
         </div>
 
-        <div className={fieldClass('unit')}>
-          <label htmlFor="food-unit">Unit</label>
-          <select id="food-unit" name="unit" value={values.unit} onChange={handleChange}>
-            {UNITS.map((unit) => (
-              <option key={unit} value={unit}>{unit}</option>
-            ))}
-          </select>
+        <div className="ff-fields">
+          <label className="ff-field">
+            Food name
+            <input className="ff-input" type="text" placeholder="e.g. Milk" value={values.name} onChange={set('name')} />
+            <span className="ff-error">{shown('name')}</span>
+          </label>
+          <label className="ff-field">
+            Quantity
+            <input className="ff-input" type="number" min="0" step="any" placeholder="0" value={values.quantity} onChange={set('quantity')} />
+            <span className="ff-error">{shown('quantity')}</span>
+          </label>
+          <label className="ff-field">
+            Unit
+            <select className="ff-input" value={values.unitId} onChange={set('unitId')}>
+              <option value="">Choose</option>
+              {units.map((unit) => <option key={optionId(unit)} value={optionId(unit)}>{optionName(unit)}</option>)}
+            </select>
+            <span className="ff-error">{shown('unitId')}</span>
+          </label>
+          <label className="ff-field">
+            Category
+            <select className="ff-input" value={values.categoryId} onChange={set('categoryId')}>
+              <option value="">Choose</option>
+              {categories.map((category) => <option key={optionId(category)} value={optionId(category)}>{optionName(category)}</option>)}
+            </select>
+            <span className="ff-error">{shown('categoryId')}</span>
+          </label>
+          <label className="ff-field">
+            <span>Shelf <small>optional</small></span>
+            <select className="ff-input" value={values.shelf} onChange={set('shelf')}>
+              <option value="">None</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+            <span className="ff-error" />
+          </label>
+          <label className="ff-field">
+            Expiration date
+            <input className="ff-input" type="date" value={values.expirationDate} onChange={set('expirationDate')} />
+            <span className="ff-error">{shown('expirationDate')}</span>
+          </label>
         </div>
-      </div>
 
-      <div className="food-form__row">
-        <div className={fieldClass('shelf')}>
-          <label htmlFor="food-shelf">Shelf</label>
-          <select id="food-shelf" name="shelf" value={values.shelf} onChange={handleChange}>
-            {SHELVES.map((shelf) => (
-              <option key={shelf} value={shelf}>Shelf {shelf}</option>
-            ))}
-          </select>
+        <div className="ff-foot">
+          <div className="ff-preview" aria-live="polite">
+            {preview && <>It will show as <span className={`fr-badge fr-badge--${preview.status}`}>{preview.label}</span></>}
+          </div>
+          <div className="ff-actions">
+            <Link to="/fridge" className="fr-btn fr-btn--ghost">Cancel</Link>
+            <button type="submit" className="fr-btn ff-save" disabled={saving}>
+              {saving ? 'Saving…' : editing ? 'Save changes' : 'Save to fridge'}
+            </button>
+          </div>
         </div>
-
-        <div className={fieldClass('expirationDate')}>
-          <label htmlFor="food-expiration">Expiration date</label>
-          <input
-            id="food-expiration"
-            name="expirationDate"
-            type="date"
-            value={values.expirationDate}
-            onChange={handleChange}
-          />
-          {errors.expirationDate && (
-            <p className="food-form__error">{errors.expirationDate}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="food-form__actions">
-        <button type="submit" className="button">Save</button>
-        <button type="button" className="button button--secondary" onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
-    </form>
+      </form>
+    </section>
   )
 }
 

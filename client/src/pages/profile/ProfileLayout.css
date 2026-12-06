@@ -1,0 +1,175 @@
+/* Sidebar attached to the left edge under the navbar, styled like the navbar
+   (same surface, border, shadow and green pills). It stretches to the full height. */
+.profile-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: stretch;
+  /* cancel the 16px padding of <main> so the sidebar touches the page edges */
+  margin: -16px;
+  min-height: calc(100vh - 76px);
+}
+
+.profile-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 16px;
+  border-right: 1px solid var(--fr-border, #c8e6c9);
+  background: var(--fr-surface, #ffffff);
+  box-shadow: 1px 0 3px rgba(38, 50, 56, 0.12);
+}
+
+.profile-sidebar__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  color: var(--fr-ink, #263238);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile-sidebar__link:hover {
+  background: var(--fr-tint, #e8f5e9);
+}
+
+.profile-sidebar__link.active {
+  border-color: var(--fr-primary, #2e7d32);
+  background: var(--fr-primary, #2e7d32);
+  color: #ffffff;
+}
+
+.profile-sidebar__link:focus-visible {
+  outline: 3px solid var(--fr-primary, #2e7d32);
+  outline-offset: 2px;
+}
+
+.profile-content {
+  min-width: 0;
+  max-width: 935px;
+  padding: 24px 32px 40px;
+}
+
+@media (max-width: 760px) {
+  .profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .profile-sidebar {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 10px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--fr-border, #c8e6c9);
+    box-shadow: 0 1px 3px rgba(38, 50, 56, 0.12);
+  }
+
+  .profile-sidebar__link {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .profile-content {
+    padding: 16px 12px 32px;
+  }
+}
+/* Profile cleanup (testing task) */
+.profile-sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.profile-sidebar__theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .profile-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: auto;
+    overflow-x: visible;
+  }
+
+  .profile-sidebar__link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .profile-sidebar__footer {
+    flex: 1 1 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+}
+
+/* Profile compact: dropdown on small screens, footer at the bottom */
+.profile-select,
+.profile-sidebar__footer.profile-footer--bottom {
+  display: none;
+}
+
+.profile-select__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .profile-sidebar {
+    display: block;
+  }
+
+  .profile-sidebar .profile-sidebar__link,
+  .profile-sidebar .profile-sidebar__footer {
+    display: none;
+  }
+
+  .profile-select {
+    display: block;
+  }
+
+  .profile-select select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid rgba(128, 128, 128, 0.6);
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .profile-sidebar__footer.profile-footer--bottom {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: 8px 16px 24px;
+    padding-top: 16px;
+  }
+}

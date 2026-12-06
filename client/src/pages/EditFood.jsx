@@ -1,34 +1,63 @@
+import { useCallback } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import FoodForm from '../components/FoodForm'
-import sampleFoods from '../data/sampleFoods'
+import { ErrorMessage, Spinner } from '../components/Feedback'
+import { foodApi, lookupApi } from '../api/services'
+import { useAuth } from '../context/auth-context'
+import useAsync from '../hooks/useAsync'
 
 function EditFood() {
   const navigate = useNavigate()
   const { id } = useParams()
+  const { user } = useAuth()
 
-  // Later: load the item from the API with GET /api/foods/:id
-  const food = sampleFoods.find((item) => String(item.id) === id)
+  const load = useCallback(async () => {
+    const [categories, units, food, foods] = await Promise.all([
+      lookupApi.categories(user.id),
+      lookupApi.units(user.id),
+      foodApi.get(id),
+      foodApi.list(user.id),
+    ])
+    return { categories, units, food, foods }
+  }, [user.id, id])
 
-  function handleSave(updatedFood) {
-    // Later: send to the API with PUT /api/foods/:id
-    console.log('Updated food item:', updatedFood)
+  const { status, data, error, reload } = useAsync(load)
+
+  async function handleSubmit(values) {
+    await foodApi.update(id, values)
     navigate('/fridge')
   }
 
-  if (!food) {
+  if (status === 'loading') return <Spinner label="Loading item…" />
+
+  if (status === 'error') {
     return (
-      <div>
-        <h1>Food item not found</h1>
-        <Link to="/fridge">Back to My Fridge</Link>
+      <div className="fr-card" style={{ maxWidth: 520, margin: '40px auto', padding: 28 }}>
+        <ErrorMessage message={error} onRetry={reload} />
+        <p><Link to="/fridge">← Back to My Fridge</Link></p>
       </div>
     )
   }
 
+  const { food } = data
+  const initial = {
+    name: food.name ?? '',
+    quantity: food.quantity ?? '',
+    unitId: String(food.unitId ?? ''),
+    categoryId: String(food.categoryId ?? ''),
+    shelf: food.shelf === '' || food.shelf == null ? '' : String(food.shelf),
+    expirationDate: String(food.expirationDate ?? '').slice(0, 10),
+  }
+
   return (
     <FoodForm
-      initialValues={food}
-      onSave={handleSave}
-      onCancel={() => navigate('/fridge')}
+      key={id}
+      mode="edit"
+      initial={initial}
+      categories={data.categories}
+      units={data.units}
+      existing={data.foods.filter((item) => String(item.id) !== String(id))}
+      onSubmit={handleSubmit}
     />
   )
 }

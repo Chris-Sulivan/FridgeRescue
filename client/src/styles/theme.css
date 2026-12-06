@@ -1,0 +1,137 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800;900&family=Courier+Prime:wght@700&display=swap');
+
+/* FridgeRescue template: shared look for every page */
+:root {
+  --fr-yellow: #f2d15c;
+  --fr-ink: #1b1b1b;
+  --fr-cream: #fff8ec;
+  --fr-paper: #fffdf7;
+  --fr-line: #eee8dc;
+  --fr-fresh-bg: #ddf2d9;
+  --fr-fresh: #1e6b34;
+  --fr-soon-bg: #ffe2c2;
+  --fr-soon: #8a3b00;
+  --fr-expired-bg: #fbd5d0;
+  --fr-expired: #9b1c14;
+  --fr-stamp: #c1121f;
+}
+
+html,
+body {
+  background: var(--fr-yellow);
+}
+
+body {
+  font-family: Outfit, system-ui, sans-serif;
+  color: var(--fr-ink);
+}
+
+#root {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.fr-display {
+  font-family: Outfit, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.fr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--fr-ink);
+  border-radius: 999px;
+  background: var(--fr-ink);
+  color: #fff;
+  font: 700 15px Outfit, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.fr-btn:hover {
+  transform: translateY(-2px);
+}
+
+.fr-btn--ghost {
+  background: #fff;
+  color: var(--fr-ink);
+}
+
+.fr-card {
+  background: #fff;
+  border-radius: 30px;
+  padding: 32px;
+}
+
+.fr-exp {
+  display: inline-block;
+  padding: 5px 10px;
+  border: 1.5px solid var(--fr-ink);
+  background: var(--fr-paper);
+  font: 700 14px 'Courier Prime', monospace;
+  white-space: nowrap;
+}
+
+.fr-stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 3px double var(--fr-stamp);
+  color: var(--fr-stamp);
+  font: 700 17px 'Courier Prime', monospace;
+  letter-spacing: 0.12em;
+  transform: rotate(-6deg);
+}
+
+.fr-badge {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fr-badge--green { background: var(--fr-fresh-bg); color: var(--fr-fresh); }
+.fr-badge--yellow { background: var(--fr-soon-bg); color: var(--fr-soon); }
+.fr-badge--red { background: var(--fr-expired-bg); color: var(--fr-expired); }
+
+.fr-gingham {
+  height: 56px;
+  background-color: #fff;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(229, 56, 59, 0.55) 0 18px, transparent 18px 36px),
+    repeating-linear-gradient(90deg, rgba(229, 56, 59, 0.55) 0 18px, transparent 18px 36px);
+}
+
+.fr-food {
+  display: block;
+  flex: none;
+}
+
+/* Yellow wins: older theme files set their own background */
+html,
+html body,
+#root,
+#root > main {
+  background: var(--fr-yellow) !important;
+}
+
+/* Matte glass: translucent instead of solid white */
+main {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.fr-card {
+  background: rgba(255, 255, 255, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
