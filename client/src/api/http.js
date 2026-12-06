@@ -21,7 +21,7 @@ export function setToken(token) {
   }
 }
 
-const SERVER_DOWN = "We can't reach the server right now. Please try again in a minute."
+export const SERVER_DOWN = "We can't reach the server right now. Please try again in a minute."
 
 export class ApiError extends Error {
   constructor(message, status) {
