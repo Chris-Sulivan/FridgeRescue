@@ -24,7 +24,7 @@ function Landing() {
       <section className="ld-hero">
         <span className="ld-word" aria-hidden="true">FRESH</span>
         <div className="ld-hero__text">
-          <p className="ld-kicker">FridgeRescue · stop wasting food</p>
+          <p className="ld-kicker">FridgeRescue · stop wasting food · now live</p>
           <h1 className="ld-title">Rescue your food before it's too late.</h1>
           <p className="ld-sub">
             Keep track of everything in your fridge, see what expires first, and waste less.
