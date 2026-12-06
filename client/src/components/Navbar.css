@@ -147,3 +147,14 @@
 /* Recipes is a real link now (to the coming-soon page), still dashed */
 .fr-pill--soon { cursor: pointer; }
 .fr-pill--soon:hover { transform: translateY(-2px); }
+
+/* Sign out pill */
+.fr-pill--out {
+  border-color: var(--fr-expired, #9b1c14);
+  color: var(--fr-expired, #9b1c14);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fr-pill--out:hover { background: var(--fr-expired, #9b1c14); color: #fff; }

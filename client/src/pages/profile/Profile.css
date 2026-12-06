@@ -363,3 +363,13 @@
   .pf-food { padding: 20px 16px; }
   .pf-panel__title, .pf .psection__title { font-size: 28px; }
 }
+
+/* Delete account (danger zone) */
+.pf .psection__danger {
+  margin-top: 18px;
+  padding-top: 20px;
+  border-top: 2px dashed rgba(155, 28, 20, 0.35);
+}
+.pf .psection__danger .psection__label { color: #9b1c14; }
+.pf .psection .button--danger { background: #9b1c14; border-color: #9b1c14; color: #fff; }
+.pf .psection .button--secondary { background: transparent; color: #1b1b1b; }

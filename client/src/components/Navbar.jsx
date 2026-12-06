@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/auth-context'
 import ThemeLogo from './ThemeLogo'
 import '../styles/theme.css'
@@ -14,13 +14,20 @@ function Arrow() {
 }
 
 function Navbar() {
-  const { user, isAuthenticated } = useAuth()
+  const { user, isAuthenticated, logout } = useAuth()
+  const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const initial = (user?.name || '?').charAt(0).toUpperCase()
 
+  function handleSignOut() {
+    setMenuOpen(false)
+    logout()
+    navigate('/login')
+  }
+
   return (
     <header className={menuOpen ? 'fr-nav is-open' : 'fr-nav'}>
-      <Link to={isAuthenticated ? '/dashboard' : '/login'} className="fr-nav__brand" aria-label="FridgeRescue home">
+      <Link to={isAuthenticated ? '/dashboard' : '/'} className="fr-nav__brand" aria-label="FridgeRescue home">
         <ThemeLogo className="fr-nav__logo" />
       </Link>
 
@@ -31,6 +38,7 @@ function Navbar() {
             <NavLink to="/fridge" className="fr-pill">My Fridge<Arrow /></NavLink>
             <NavLink to="/recipes" className="fr-pill fr-pill--soon">Recipes · soon</NavLink>
             <NavLink to="/profile" className="fr-pill">My Profile<Arrow /></NavLink>
+            <button type="button" className="fr-pill fr-pill--out" onClick={handleSignOut}>Sign out</button>
           </nav>
 
           <NavLink to="/profile" className="fr-nav__avatar" aria-label="My Profile" title="My Profile">

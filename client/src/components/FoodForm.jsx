@@ -4,10 +4,12 @@ import FoodArt, { foodKind } from './FoodArt'
 import { getDaysLeft, getExpirationLabel, getExpirationStatus } from '../utils/expiration'
 import './FoodForm.css'
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function optionId(option) {
   return String(option?.id ?? option?._id ?? '')
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function optionName(option) {
   return option?.name || option?.label || option?.symbol || ''
 }

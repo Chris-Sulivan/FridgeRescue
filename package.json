@@ -1,0 +1,12 @@
+{
+  "name": "fridgerescue",
+  "private": true,
+  "description": "FridgeRescue (MERN). Root scripts used by Render: build the React client, then start the Express server that serves it.",
+  "scripts": {
+    "build": "npm install --prefix client --include=dev && npm run build --prefix client && npm install --prefix server",
+    "start": "npm start --prefix server"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

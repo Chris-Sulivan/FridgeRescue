@@ -18,7 +18,7 @@ function MyProfile() {
     { to: '/profile/personal', icon: 'A', bg: '#FFE58A', label: 'Personal info', hint: 'Edit your name' },
     { to: '/profile/preferences', icon: 'F', bg: '#DDF2D9', label: 'Food preferences', hint: 'Diet, cooking style, favorites' },
     { to: '/profile/notifications', icon: 'N', bg: '#FFE2C2', label: 'Notifications', hint: reminders ? 'Reminders on' : 'Reminders off' },
-    { to: '/profile/security', icon: 'S', bg: '#E3E6F5', label: 'Account & security', hint: 'Change password' },
+    { to: '/profile/security', icon: 'S', bg: '#E3E6F5', label: 'Account & security', hint: 'Change password, delete account' },
   ]
 
   function handleLogout() {

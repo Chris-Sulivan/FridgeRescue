@@ -29,6 +29,7 @@ const CATEGORY_KIND = {
   Other: 'jar',
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function foodKind(name = '', category = '') {
   const text = String(name).toLowerCase()
   for (const [pattern, kind] of NAME_RULES) {
