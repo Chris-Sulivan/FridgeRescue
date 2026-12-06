@@ -15,8 +15,10 @@ describe('FridgeRescue main flow', () => {
     cy.contains('Email is required.')
 
     // Log in
-    cy.get('#au-email').type(Cypress.env('email'))
-    cy.get('#au-password').type(Cypress.env('password'), { log: false })
+    cy.env(['email', 'password']).then(({ email, password }) => {
+      cy.get('#au-email').type(email)
+      cy.get('#au-password').type(password, { log: false })
+    })
     cy.contains('button', 'Log in').click()
     cy.url().should('include', '/dashboard')
 
