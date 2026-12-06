@@ -27,3 +27,5 @@ dist-ssr
 cypress.env.json
 cypress/screenshots
 cypress/videos
+cypress/integration/*.json
+cypress/integration/*.recorder-raw.js
