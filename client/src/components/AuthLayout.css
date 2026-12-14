@@ -1,0 +1,284 @@
+/* Log in / Register split screen (from the FRLogin / FRRegister canvas) */
+.au-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  min-height: calc(100vh - 120px);
+  margin: -16px;
+  font-family: Outfit, sans-serif;
+  color: var(--fr-ink, #1b1b1b);
+}
+
+/* left: food art */
+.au-art {
+  position: relative;
+  overflow: hidden;
+  min-height: 640px;
+}
+
+.au-word {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: clamp(120px, 15vw, 230px);
+  letter-spacing: -0.05em;
+  color: rgba(255, 255, 255, 0.9);
+  animation: au-rise 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.au-hero {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -110px 0 0 -110px;
+  animation: au-rise 1s cubic-bezier(0.2, 0.9, 0.2, 1) both 0.1s;
+}
+
+.au-float {
+  position: absolute;
+  animation: au-bob 6s ease-in-out infinite;
+}
+.au-float--a { left: 14%; top: 18%; --r: -12deg; }
+.au-float--b { right: 12%; top: 14%; --r: 16deg; animation-duration: 7s; animation-delay: 0.6s; }
+.au-float--c { right: 16%; bottom: 26%; --r: 6deg; animation-duration: 5.5s; animation-delay: 1s; }
+.au-float--d { left: 4%; bottom: 10%; --r: -20deg; filter: blur(8px); animation-duration: 8s; animation-delay: 0.3s; }
+
+.au-slogan {
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  bottom: 96px;
+  margin: 0;
+  font-weight: 900;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.au-gingham {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  background-color: #fff;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(229, 56, 59, 0.55) 0 18px, transparent 18px 36px),
+    repeating-linear-gradient(90deg, rgba(229, 56, 59, 0.55) 0 18px, transparent 18px 36px);
+}
+
+/* right: the card */
+.au-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.au-card {
+  width: 100%;
+  max-width: 470px;
+  overflow: hidden;
+  border: 3px solid #1b1b1b;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 10px 10px 0 #1b1b1b;
+  animation: au-rise 0.6s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.au-card__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 3px solid #1b1b1b;
+  background: #fff8ec;
+}
+
+.au-dot {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #1b1b1b;
+  border-radius: 50%;
+}
+.au-dot--red { background: #e5383b; }
+.au-dot--yellow { background: #f2d15c; }
+.au-dot--green { background: #5fae4e; }
+
+.au-card__url {
+  flex: 1;
+  height: 22px;
+  margin-left: 12px;
+  border: 2px solid #1b1b1b;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.au-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 30px 36px 34px;
+}
+
+.au-avatar {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 8px;
+  border: 3px solid #1b1b1b;
+  border-radius: 50%;
+  background: #f2d15c;
+}
+
+.au-title {
+  margin: 0;
+  font-weight: 900;
+  font-size: 38px;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.au-sub {
+  margin: 0 0 18px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.au-alert {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fbd5d0;
+  color: #9b1c14;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.au-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.au-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  border: 2px solid #1b1b1b;
+  border-radius: 14px;
+  background: #fff;
+  color: #1b1b1b;
+  font: 500 16px Outfit, sans-serif;
+}
+
+.au-input:focus {
+  outline: 3px solid #f2d15c;
+  outline-offset: 1px;
+}
+
+.au-input.is-bad {
+  border-color: #9b1c14;
+}
+
+.au-pw {
+  position: relative;
+}
+
+.au-pw .au-input {
+  padding-right: 52px;
+}
+
+.au-eye {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #1b1b1b;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.au-eye:hover { background: #fff3c4; }
+.au-eye:focus-visible { outline: 3px solid #f2d15c; }
+
+.au-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b6458;
+}
+.au-hint.is-ok { color: #1e6b34; }
+
+.au-err {
+  min-height: 18px;
+  color: #9b1c14;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.au-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.au-submit {
+  margin-top: 6px;
+  padding: 17px;
+  border: 0;
+  border-radius: 999px;
+  background: #1b1b1b;
+  color: #fff;
+  font: 700 16px Outfit, sans-serif;
+  cursor: pointer;
+}
+.au-submit:disabled { opacity: 0.6; cursor: wait; }
+
+.au-foot {
+  margin: 16px 0 0;
+  font-size: 15px;
+  text-align: center;
+}
+.au-foot a { color: #1b1b1b; font-weight: 700; }
+
+@keyframes au-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-16px) rotate(calc(var(--r, 0deg) + 8deg)); }
+}
+
+@keyframes au-rise {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-word, .au-hero, .au-float, .au-card { animation: none; }
+}
+
+@media (max-width: 980px) {
+  .au-page { grid-template-columns: 1fr; min-height: 0; }
+  .au-art { display: none; }
+  .au-side { padding: 24px 8px 40px; }
+}
+
+@media (max-width: 520px) {
+  .au-card__body { padding: 24px 20px 28px; }
+  .au-pair { grid-template-columns: 1fr; gap: 0; }
+  .au-card { box-shadow: 6px 6px 0 #1b1b1b; }
+}

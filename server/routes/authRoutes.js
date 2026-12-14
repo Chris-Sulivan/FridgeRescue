@@ -7,7 +7,8 @@ import {
     updateMe,
     updatePreferences,
     updateNotifications,
-    changePassword
+    changePassword,
+    deleteMe
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -21,5 +22,6 @@ router.put("/me", protect, updateMe);
 router.put("/me/preferences", protect, updatePreferences);
 router.put("/me/notifications", protect, updateNotifications);
 router.put("/me/password", protect, changePassword);
+router.delete("/me", protect, deleteMe);
 
 export default router;

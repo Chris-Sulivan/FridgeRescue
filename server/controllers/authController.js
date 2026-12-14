@@ -1,6 +1,9 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/auth.js";
+import FoodItem from "../models/FoodItem.js";
+import Category from "../models/Category.js";
+import Unit from "../models/Unit.js";
 
 const generateToken = (userId) => {
     return jwt.sign(
@@ -359,6 +362,47 @@ export const changePassword = async (req, res) => {
 
         return res.status(500).json({
             message: "Server error while changing password"
+        });
+    }
+};
+
+// DELETE /api/auth/me — deletes the logged-in account and everything it owns.
+// The password is asked again so a stolen token alone cannot wipe an account.
+export const deleteMe = async (req, res) => {
+    try {
+        const { password } = req.body || {};
+
+        if (typeof password !== "string" || !password) {
+            return res.status(400).json({
+                message: "Password is required to delete your account"
+            });
+        }
+
+        const account = await User.findById(req.user._id);
+        const matches = account && await bcrypt.compare(password, account.passwordHash);
+
+        if (!matches) {
+            return res.status(400).json({
+                message: "Password is incorrect"
+            });
+        }
+
+        const owner = { userId: req.user._id };
+        await Promise.all([
+            FoodItem.deleteMany(owner),
+            Category.deleteMany(owner),
+            Unit.deleteMany(owner)
+        ]);
+        await User.findByIdAndDelete(req.user._id);
+
+        return res.status(200).json({
+            message: "Account deleted"
+        });
+    } catch (error) {
+        console.error("Delete account error:", error.message);
+
+        return res.status(500).json({
+            message: "Server error while deleting the account"
         });
     }
 };

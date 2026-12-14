@@ -28,6 +28,10 @@ export const profileApi = {
     const body = { expirationReminders: values.expirationReminders }
     return (await request('/api/auth/me/notifications', { method: 'PUT', body })).user
   },
+  // Deletes the account and all its food. The password is checked again on the server.
+  async deleteAccount(password) {
+    await request('/api/auth/me', { method: 'DELETE', body: { password } })
+  },
   async changePassword(values) {
     const body = { currentPassword: values.currentPassword, newPassword: values.newPassword }
     await request('/api/auth/me/password', { method: 'PUT', body })

@@ -18,4 +18,14 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Unit tests use Vitest's global test(), expect(), vi() (like Jest)
+    files: ['src/tests/**/*.{js,jsx}'],
+    languageOptions: { globals: { ...globals.browser, ...globals.vitest } },
+  },
+  {
+    // Cypress E2E tests
+    files: ['cypress/**/*.js', 'cypress.config.js'],
+    languageOptions: { globals: { ...globals.browser, ...globals.mocha, cy: 'readonly', Cypress: 'readonly' } },
+  },
 ])

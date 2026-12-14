@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import FormField from '../components/FormField'
-import { ErrorMessage } from '../components/Feedback'
-import ThemeLogo from '../components/ThemeLogo'
+import AuthLayout, { AuthField } from '../components/AuthLayout'
 import { useAuth } from '../context/auth-context'
-import '../components/FoodForm.css'
-import './AuthForm.css'
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/
 
@@ -56,40 +52,46 @@ function Login() {
   }
 
   return (
-    <form className="food-form auth-form" onSubmit={handleSubmit} noValidate>
-      <ThemeLogo className="auth-form__logo" />
-      <h1 className="auth-form__title">Welcome back</h1>
-      <p className="auth-form__subtitle">Log in to see what is in your fridge.</p>
+    <AuthLayout
+      word="MILK"
+      hero="milk"
+      slogan="Rescue it before it's too late."
+      title="Welcome back"
+      subtitle="Log in to see what needs rescuing."
+    >
+      <form onSubmit={handleSubmit} noValidate style={{ display: 'contents' }}>
+        {apiError && <p className="au-alert" role="alert">{apiError}</p>}
 
-      <ErrorMessage message={apiError} />
+        <AuthField
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={values.email}
+          onChange={handleChange}
+          error={errors.email}
+        />
+        <AuthField
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="••••••••"
+          value={values.password}
+          onChange={handleChange}
+          error={errors.password}
+        />
 
-      <FormField
-        label="Email"
-        name="email"
-        type="email"
-        autoComplete="email"
-        value={values.email}
-        onChange={handleChange}
-        error={errors.email}
-      />
-      <FormField
-        label="Password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        value={values.password}
-        onChange={handleChange}
-        error={errors.password}
-      />
+        <button type="submit" className="au-submit" disabled={submitting}>
+          {submitting ? 'Logging in…' : 'Log in'}
+        </button>
+      </form>
 
-      <button type="submit" className="button" disabled={submitting}>
-        {submitting ? 'Logging in…' : 'Log in'}
-      </button>
-
-      <p className="auth-form__footer">
+      <p className="au-foot">
         New here? <Link to="/register">Create an account</Link>
       </p>
-    </form>
+    </AuthLayout>
   )
 }
 

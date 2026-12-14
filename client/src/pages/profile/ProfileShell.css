@@ -1,0 +1,85 @@
+/* Spotify-style profile: one centered column */
+.profile-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+
+.profile-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+
+.profile-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.14);
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.profile-icon-button:hover {
+  background: rgba(128, 128, 128, 0.26);
+}
+
+.profile-icon {
+  flex: none;
+}
+
+.profile-settings__title {
+  margin: 4px 0 20px;
+  font-size: 1.75rem;
+}
+
+.profile-settings__list {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  border-radius: 16px;
+  background: rgba(128, 128, 128, 0.08);
+  overflow: hidden;
+}
+
+.profile-settings__list li + li {
+  border-top: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.profile-settings__row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.profile-settings__row:hover,
+button.profile-settings__row:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.profile-settings__label {
+  flex: 1;
+}
+
+.profile-settings__row--danger {
+  color: #c0392b;
+}

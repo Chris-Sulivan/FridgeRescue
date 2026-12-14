@@ -5,11 +5,27 @@ import categoryRouter from './routes/categoryRoutes.js';
 import unitRouter from './routes/unitsRoutes.js';
 import foodItemRouter from './routes/fooditemRoutes.js';
 import authRouter from './routes/authRoutes.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import express from 'express';
 
 app.use('/api/categories', categoryRouter);
 app.use('/api/units', unitRouter);
 app.use('/api/fooditems', foodItemRouter);
 app.use('/api/auth', authRouter);
+
+// Deployment (Render): serve the built React app from client/dist.
+// "npm run build" in the client creates that folder; any non-API URL gets index.html
+// so React Router can show the right page (and its own 404).
+const CLIENT_DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'client', 'dist');
+app.use(express.static(CLIENT_DIST));
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+  res.sendFile(path.join(CLIENT_DIST, 'index.html'), (err) => err && next());
+});
+
+// Unknown API routes answer JSON instead of HTML
+app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
 
 // Define the server port
 const PORT = process.env.PORT || 5000;
